@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Practice Ready</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Practice Ready">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Layout: one column practice sheet; the plan reads top to bottom like a whiteboard, and Run mode takes over the screen */
+:root{
+  --bg:#eef1f7; --surface:#ffffff; --ink:#111c33; --muted:#56627a; --line:#d2d9e6;
+  --brand:#1f3a5f; --brand-hi:#1f3a5f; --brand-ink:#ffffff; --accent:#e8743b; --accent-ink:#ffffff; --sky:#4a97d3;
+  --ok:#2b7d50; --bad:#c2352b; --warn:#a66a00;
+  --k-warm:#1d877a; --k-serve:#6a4fbf; --k-attack:#d0532a; --k-defense:#2f63c4; --k-game:#ad3546; --k-fit:#a66a00; --k-other:#5b6475; --k-break:#3b8fcf;
+  --t-warmup:var(--k-warm); --t-pepper:var(--k-warm); --t-ballctl:var(--k-warm); --t-serving:var(--k-serve); --t-passing:var(--k-serve); --t-serverecv:var(--k-serve); --t-setting:var(--k-attack); --t-hitlines:var(--k-attack); --t-blocking:var(--k-attack); --t-defense:var(--k-defense); --t-coverage:var(--k-defense); --t-transition:var(--k-defense); --t-1v1:var(--k-game); --t-2v2:var(--k-game); --t-3v3:var(--k-game); --t-queens:var(--k-game); --t-wash:var(--k-game); --t-scrimmage:var(--k-game); --t-conditioning:var(--k-fit); --t-open:var(--k-other); --t-talk:var(--k-other); --t-cooldown:var(--k-other); --t-custom:var(--k-other); --t-water:var(--k-break);
+  --display:"Avenir Next Condensed","Arial Narrow","Roboto Condensed","Helvetica Neue",system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0b1222; --surface:#141e33; --ink:#e7ecf5; --muted:#97a3bb; --line:#26324c;
+  --brand:#2d5486; --brand-hi:#93b5e6; --accent:#f08a52; --accent-ink:#160a05; --sky:#6aaee3; --ok:#5cc28a; --bad:#f0695e; --warn:#e2b136;
+  --k-warm:#3bb3a4; --k-serve:#a28cf0; --k-attack:#f07a4a; --k-defense:#6b9cf0; --k-game:#d9606f; --k-fit:#e2b136; --k-other:#a3adbf; --k-break:#6aaee3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1222; --surface:#141e33; --ink:#e7ecf5; --muted:#97a3bb; --line:#26324c;
+  --brand:#2d5486; --brand-hi:#93b5e6; --accent:#f08a52; --accent-ink:#160a05; --sky:#6aaee3; --ok:#5cc28a; --bad:#f0695e; --warn:#e2b136;
+  --k-warm:#3bb3a4; --k-serve:#a28cf0; --k-attack:#f07a4a; --k-defense:#6b9cf0; --k-game:#d9606f; --k-fit:#e2b136; --k-other:#a3adbf; --k-break:#6aaee3; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--body);-webkit-tap-highlight-color:transparent;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;display:grid;gap:14px;padding-block:12px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+.brandband{background:var(--brand);color:var(--brand-ink);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.brandband .logo{background:#fff;border:0;border-radius:10px;padding:4px;width:50px;height:50px;flex:none;display:grid;place-items:center;color:var(--brand)}
+.brandband .logo img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+.brandband .logo svg{width:34px;height:34px}
+#hdrName{overflow-wrap:anywhere}
+.brandband::after{content:"";flex:none;width:6px;align-self:stretch;border-radius:3px;background:var(--accent);margin-left:auto}
+h1{font-family:var(--display);font-weight:700;font-size:1.6rem;letter-spacing:.02em;text-transform:uppercase;margin:0;line-height:1}
+.tag{font-size:.74rem;opacity:.9;letter-spacing:.06em;text-transform:uppercase}
+
+/* team look */
+.teamcard summary{cursor:pointer;font-weight:800;display:flex;align-items:center;gap:6px;min-height:28px;list-style:none}
+.teamcard summary::-webkit-details-marker{display:none}
+.teamcard summary::after{content:"›";margin-left:auto;font-size:1.3rem;color:var(--muted);transition:transform .15s}
+.teamcard[open] summary::after{transform:rotate(90deg)}
+.teamcard{display:block}
+.teamcard .tbody{display:grid;gap:14px;margin-top:14px}
+.swatch{width:20px;height:20px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);flex:none}
+#sw2{margin-left:-10px;margin-right:6px}
+.colors{display:flex;gap:16px;flex-wrap:wrap}
+.colorpick{display:flex;align-items:center;gap:8px;font-weight:700}
+.colorpick input{width:52px;height:40px;border:0;padding:0;background:none;border-radius:8px}
+.colorpick input::-webkit-color-swatch-wrapper{padding:0}.colorpick input::-webkit-color-swatch{border:1px solid rgba(0,0,0,.15);border-radius:8px}
+.logorow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logoprev{width:64px;height:64px;border-radius:10px;border:1px dashed var(--line);display:grid;place-items:center;background:#fff;overflow:hidden;color:#6b7280;font-size:.7rem;text-align:center}
+.logoprev img{max-width:100%;max-height:100%;object-fit:contain}
+.filebtn{position:relative;overflow:hidden;display:inline-grid;place-items:center}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.teammsg{margin:0;font-size:.85rem;color:var(--bad)}.teammsg:empty{display:none}
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;min-width:0}
+.label{font-size:.7rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+.field{display:grid;gap:5px;min-width:0}
+.in{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:44px;width:100%;min-width:0;font-size:16px}
+input[type=date].in,input[type=time].in{-webkit-appearance:none;appearance:none;display:block;line-height:26px;text-align:left}
+input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and-time-value{text-align:left;min-height:1.5em}
+.notes,.dur input{font-size:16px}
+/* teams */
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tlist{display:grid;gap:8px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.tcount{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.tchip{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:38px;padding:4px 12px;font-weight:700;font-size:.9rem}
+.tchip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.tadd{width:auto;max-width:100%;min-height:38px;padding:4px 10px;font-weight:700;color:var(--brand-hi);border-radius:999px}
+.tchip.edit{border-style:dashed;color:var(--brand-hi);background:transparent}
+.ttags{display:flex;flex-wrap:wrap;gap:4px;grid-column:1/-1}
+.ttag{font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand-hi)}
+.ttag.none{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.sheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 32px) max(16px,env(safe-area-inset-left,0px))}
+.cnotes{min-height:110px;resize:vertical;line-height:1.45}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px}
+.note .nh{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.note .nh b{font-size:.95rem}
+.note p{margin:0;white-space:pre-wrap;line-height:1.45}
+.note mark{background:color-mix(in srgb,var(--accent) 30%,transparent);color:inherit;border-radius:3px}
+.ttag.note-ind{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.sheet-in{max-width:720px;margin:0 auto;display:grid;gap:12px}
+.sheet-head{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);padding-block:6px;z-index:2}
+.sheet-head h2{margin:0;flex:1;font-family:var(--display);text-transform:uppercase;font-size:1.5rem}
+.tgroup{display:grid;gap:8px}
+.tgroup h3{margin:0;font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+/* schedule */
+.sched{display:grid;gap:8px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 150px 112px;gap:8px;align-items:center;padding:8px;border-radius:10px;background:var(--bg)}
+.srow.cur{outline:2px solid var(--brand);outline-offset:-2px}
+.srow .sname{border:0;background:none;padding:0;text-align:left;font-weight:700;color:var(--brand-hi);min-height:40px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.srow .in{background:var(--surface);min-height:40px;padding:6px 8px}
+@media (max-width:440px){.srow{grid-template-columns:1fr 1fr}.srow .sname{grid-column:1/-1}}
+.repeat{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.days{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}
+.dchip{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:38px;min-width:46px;padding:4px 10px;font-weight:700;font-size:.88rem}
+.dchip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.wkhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:8px 2px 0;font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.wkhead small{font-weight:600;text-transform:none;letter-spacing:0}
+.wkhead.now{color:var(--brand-hi)}
+.older{border-radius:10px}
+.older summary{cursor:pointer;font-weight:700;color:var(--muted);padding:8px 2px;min-height:40px;display:flex;align-items:center}
+.older[open] summary{margin-bottom:4px}
+.older .sched-in{display:grid;gap:8px}
+.wk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;margin:10px 0 2px}
+.wk .wnav{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-width:40px;min-height:40px;font-weight:800;font-size:1.1rem;color:var(--brand-hi)}
+.wk .wtitle{grid-column:1/-1;font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;justify-content:space-between}
+.wk .wchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.wk .wchips::-webkit-scrollbar{display:none}
+.wk .wchip{flex:0 0 auto;border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:4px 10px;text-align:left;line-height:1.15}
+.wk .wchip b{display:block;font-size:.9rem}
+.wk .wchip span{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.wk .wchip.cur{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.wk .wchip.cur span{color:var(--brand-ink);opacity:.85}
+.wk .wchip.past{opacity:.6}
+.wk .wnone{font-size:.86rem;color:var(--muted);padding:0 4px}
+.repeat select{width:auto}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media (max-width:440px){.grid3{grid-template-columns:1fr 1fr}.grid3 .span{grid-column:1/-1}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:42px;padding:6px 12px;font-weight:700}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:1.05rem;min-height:52px;flex:1}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{min-height:36px;padding:4px 10px;font-size:.85rem}
+.planpick{display:flex;gap:8px;align-items:center}
+.planpick select{flex:1;min-width:0;font-weight:700}
+
+/* time budget */
+.budget{display:grid;gap:6px}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.bar span{display:block;height:100%;border-right:2px solid var(--surface)}
+.bar span:last-child{border-right:0}
+.btext{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;font-variant-numeric:tabular-nums;flex-wrap:wrap}
+.chip{font-size:.75rem;font-weight:800;padding:3px 9px;border-radius:99px}
+.chip.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.chip.under{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.chip.over{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+
+/* blocks */
+.blocks{display:grid;gap:10px}
+.blk{--c:var(--muted);background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:10px 12px;display:grid;gap:8px}
+.blk-top{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.blk-bot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.when{font-variant-numeric:tabular-nums;font-weight:700;font-size:.86rem;color:var(--muted);line-height:1.15;min-width:66px}
+.when b{display:block;color:var(--ink);font-size:1rem}
+.type{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:40px;padding:4px 8px;font-family:var(--display);font-weight:700;font-size:1.1rem;text-transform:uppercase;letter-spacing:.02em;color:var(--c);min-width:0;width:100%}
+.dur{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.dur button{border:0;background:transparent;width:34px;height:40px;font-size:1.2rem;font-weight:800}
+.dur input{width:36px;border:0;background:transparent;text-align:center;font-weight:800;font-variant-numeric:tabular-nums;font-size:1.05rem;-moz-appearance:textfield;padding:0}
+.dur input::-webkit-outer-spin-button,.dur input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.dur small{font-size:.7rem;color:var(--muted);padding-right:2px}
+.dname{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:40px;padding:6px 10px;width:100%;font-family:var(--display);font-weight:700;font-size:1.05rem;text-transform:uppercase;letter-spacing:.02em;color:var(--c)}
+.dname::placeholder{text-transform:none;font-family:var(--body);font-weight:500;font-size:.92rem;letter-spacing:0;color:var(--muted)}
+.notes{border:1px solid transparent;background:transparent;border-radius:8px;padding:6px 8px;width:100%;min-height:38px;resize:none;color:var(--ink);font-size:.92rem;line-height:1.4}
+.notes:focus{border-color:var(--line);background:var(--bg)}
+.notes::placeholder{color:var(--muted)}
+.blk-actions{display:flex;gap:4px;justify-content:flex-end;margin-left:auto}
+.blk-actions button{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-width:34px;min-height:36px;font-weight:700;font-size:.8rem;padding:2px 7px}
+.blk-actions button:disabled{opacity:.35}
+.blk-actions .del[data-armed]{color:#fff;background:var(--bad);border-color:var(--bad)}
+.empty{text-align:center;color:var(--muted);padding:24px 10px}
+
+/* add */
+.adds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:520px){.adds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.addmore{font-weight:700;color:var(--brand-hi)}
+.add{--c:var(--muted);border:1px solid var(--line);background:var(--surface);border-radius:10px;min-height:48px;padding:6px;font-weight:800;font-family:var(--display);text-transform:uppercase;letter-spacing:.02em;font-size:1rem;color:var(--c);display:flex;align-items:center;justify-content:center;gap:6px}
+.add::before{content:"+";font-family:var(--body);font-weight:800}
+.add{gap:4px;padding:6px 4px;font-size:clamp(.82rem,3.6vw,1rem);min-width:0}
+.hint{font-size:.82rem;color:var(--muted);margin:0}
+.msg{margin:0;font-size:.85rem;font-weight:600;color:var(--ok)}
+.msg:empty{display:none}
+
+/* run mode */
+.run{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(14px,env(safe-area-inset-left,0px))}
+.run-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.run-top .t{font-weight:700;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.run-main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;min-height:0;--c:var(--brand)}
+.run-type{font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(2.4rem,11vw,5rem);line-height:1;color:var(--c)}
+.run-clock{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;font-size:clamp(4.5rem,26vw,11rem);line-height:.95;letter-spacing:.01em}
+.run-clock.low{color:var(--bad)}
+.run-when{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.run-notes{max-width:560px;font-size:1.05rem;line-height:1.45;white-space:pre-wrap}
+.run-prog{width:min(560px,100%);height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.run-prog i{display:block;height:100%;background:var(--c);width:0}
+.run-next{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;width:min(560px,100%);margin:0 auto 10px}
+.run-next span{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.run-next b{font-family:var(--display);text-transform:uppercase;font-size:1.15rem}
+.run-ctrl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;width:min(560px,100%);margin:0 auto}
+.run-ctrl button{min-height:58px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-weight:800;font-size:1rem}
+.run-ctrl .pp{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-size:1.15rem}
+.run-sub{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.run-sub button{border:1px solid var(--line);background:var(--surface);border-radius:999px;min-height:38px;padding:4px 14px;font-weight:700}
+.run-overall{display:flex;height:8px;border-radius:4px;overflow:hidden;width:min(560px,100%);margin:6px auto 0;background:var(--line)}
+.run-overall span{height:100%;opacity:.35}.run-overall span.done{opacity:1}.run-overall span.cur{opacity:1;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.done-screen{display:grid;gap:10px;justify-items:center}
+.done-screen b{font-family:var(--display);font-size:3rem;text-transform:uppercase;color:var(--ok)}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:80;
+  background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;max-width:min(92vw,520px);text-align:center;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+/* scoreboard: a digital version of the courtside flip scoreboard */
+.sb{position:fixed;inset:0;z-index:70;background:#141821;color:#fff;display:flex;flex-direction:column;gap:10px;overflow:hidden;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(12px,env(safe-area-inset-left,0px))}
+.sb-top{display:flex;align-items:center;gap:8px}
+.sb-top .sp{flex:1;text-align:center;font-weight:700;color:#aab3c5;font-variant-numeric:tabular-nums;font-size:.9rem}
+.sb button{font:inherit;color:inherit}
+.sb .ghost{border:1px solid #3a4253;background:#1f2533;border-radius:10px;min-height:42px;padding:4px 12px;font-weight:700;color:#fff}
+.sb-board{flex:1;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;min-height:0;align-items:stretch}
+.sb-team{display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-width:0}
+.sb-name{width:100%;border:0;border-radius:8px;background:#fff;color:#1b1f27;text-align:center;font-family:var(--display);font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:clamp(1rem,4vw,1.6rem);padding:6px 4px;min-width:0}
+.sb-card{--tc:#2a63c9;position:relative;border:0;border-radius:12px;background:var(--tc);display:grid;place-items:center;min-height:0;overflow:hidden;touch-action:manipulation;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 6px 16px rgba(0,0,0,.35);-webkit-user-select:none;user-select:none;perspective:600px;container-type:size}
+.sb-card::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.12)}
+.sb-card b{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-weight:800;color:#fff;font-size:clamp(3rem,26vw,16rem);font-size:min(78cqw,70cqh);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em;display:block}
+.sb-card.flip b{animation:sbflip .28s ease-out}
+@keyframes sbflip{0%{transform:rotateX(70deg);opacity:.2}100%{transform:rotateX(0);opacity:1}}
+.sb-card small{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-weight:800;font-size:.75rem;letter-spacing:.1em;opacity:.8}
+.sb-team.b .sb-card{--tc:#e4572e}
+.sb-row{display:flex;gap:8px;align-items:center;justify-content:center}
+.sb-row .ghost{min-width:56px}
+.sb-row{flex-wrap:nowrap}
+.sb-sets{font-weight:800;font-size:.85rem;color:#cfd6e3;letter-spacing:.04em;white-space:nowrap}
+.sb-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#0c0f15;border-radius:12px;padding:10px 8px;min-width:76px}
+.sb-set{font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;font-weight:800;color:#f7d931;font-size:clamp(2.6rem,12vw,5rem);line-height:1}
+.sb-mid .lbl{font-weight:800;font-size:.72rem;letter-spacing:.1em;text-align:center;line-height:1.2}
+.sb-mid select{background:#1f2533;color:#fff;border:1px solid #3a4253;border-radius:8px;min-height:36px;font-weight:700;padding:2px 4px}
+.sb-serve{width:14px;height:14px;border-radius:50%;background:#f7d931;display:inline-block;margin-left:6px;vertical-align:middle;box-shadow:0 0 0 2px rgba(0,0,0,.3)}
+.sb-bottom{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sb-win{position:absolute;inset:0;background:rgba(10,12,18,.82);display:grid;place-items:center;z-index:2;padding:20px}
+.sb-win div{background:#1f2533;border:1px solid #3a4253;border-radius:16px;padding:20px;display:grid;gap:12px;text-align:center;max-width:360px}
+.sb-win b{font-family:var(--display);font-size:2rem;text-transform:uppercase}
+.sb-win .go{background:#f7d931;color:#141821;border:0;border-radius:12px;min-height:52px;font-weight:800;font-size:1.1rem}
+@media (orientation:landscape) and (max-height:500px){.sb-name{font-size:1rem;padding:3px}.sb{gap:6px}}
+@media (prefers-reduced-motion:reduce){.sb-card.flip b{animation:none}}
+/* full size: scores only, for showing to players and parents */
+.sb.show{gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 52px)}
+.sb.show .sb-top,.sb.show .sb-bottom,.sb.show .sb-row .ghost,.sb.show .sb-mid select,.sb.show .sb-mid .lbl:not(.keep),.sb.show .sb-card small{display:none}
+.sb.show .sb-board{gap:8px}
+.sb.show .sb-name{pointer-events:none;font-size:clamp(1.2rem,5vw,2.6rem)}
+.sb.show .sb-card b{font-size:min(80cqw,78cqh)}
+.sb.show .sb-sets{font-size:clamp(.9rem,2.6vw,1.4rem)}
+.sb.show .sb-set{font-size:clamp(3rem,14vw,8rem)}
+.sb-exit{display:none}
+.sb.show .sb-exit{display:block;position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);left:50%;transform:translateX(-50%);z-index:3;
+  border:1px solid #3a4253;background:rgba(31,37,51,.85);color:#fff;border-radius:999px;min-height:36px;padding:4px 12px;font-weight:700;font-size:.85rem}
+.sb.show .sb-team:first-child .sb-name{margin-right:0}
+.blk-actions .sbopen{color:#fff;background:var(--t-scrimmage);border-color:var(--t-scrimmage)}
+.run-sub .sbopen{background:var(--t-scrimmage);color:#fff;border-color:var(--t-scrimmage)}
+
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="brandband">
+    <button class="logo" id="hdrLogo" aria-label="Team colors and logo"><img id="hdrImg" alt="" hidden><svg id="hdrIcon" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="6" width="30" height="38" rx="4" fill="none" stroke="currentColor" stroke-width="3.2"/><rect x="17" y="3" width="14" height="7" rx="2.5" fill="currentColor"/><rect x="15" y="16" width="18" height="4" rx="2" fill="currentColor"/><rect x="15" y="24" width="12" height="4" rx="2" fill="currentColor" opacity=".75"/><rect x="15" y="32" width="15" height="4" rx="2" fill="currentColor" opacity=".55"/></svg></button>
+    <div><h1 id="hdrName">Practice Ready</h1><div class="tag" id="hdrSub">Volleyball practice planner</div></div>
+  </div>
+
+  <section class="card" aria-label="Practice details">
+    <div class="planpick">
+      <label class="label" for="teamFilter">Team</label>
+      <select id="teamFilter" class="in"></select>
+    </div>
+    <div class="wk" id="wkStrip" aria-label="Practices this week"></div>
+    <div class="row">
+      <button class="btn small primary" id="newPlan">+ New practice</button>
+      <button class="btn small" id="dupPlan">Duplicate</button>
+      <button class="btn small danger" id="delPlan">Delete</button>
+    </div>
+    <div class="field"><span class="label">This practice is for</span><div class="tchips" id="tChips"></div></div>
+    <div class="grid3">
+      <label class="field"><span class="label">Date</span><input id="pDate" class="in" type="date"></label>
+      <label class="field"><span class="label">Start time</span><input id="pStart" class="in" type="time" step="300"></label>
+      <label class="field span"><span class="label">Practice length</span>
+        <select id="pLen" class="in"><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="150">2.5 hours</option><option value="180">3 hours</option></select></label>
+    </div>
+    <div class="budget" id="budget"></div>
+  </section>
+
+  <section class="blocks" id="blocks" aria-label="Practice blocks"></section>
+
+  <section class="card" aria-label="Add a block">
+    <div class="label">Add a block</div>
+    <div class="adds" id="adds"></div>
+    <select id="addMore" class="in addmore" aria-label="Add another drill"></select>
+    <p class="hint">Blocks change in 5-minute steps. Tap a number to type any length. Use Custom for drills that aren't listed.</p>
+  </section>
+
+  <section class="card" aria-label="Coach's notes">
+    <div class="row" style="justify-content:space-between"><span class="label">Coach's notes</span><button class="btn small" id="allNotes">View all notes</button></div>
+    <textarea id="cNotes" class="in cnotes" rows="4" placeholder="What worked, what to fix next time, player notes, attendance…"></textarea>
+    <p class="hint" id="cNotesInfo"></p>
+  </section>
+
+  <section class="card" aria-label="Schedule">
+    <div class="label">Practice schedule</div>
+    <p class="hint">Grouped by week. Change any date or start time right here, or tap a practice to open it.</p>
+    <div class="sched" id="sched"></div>
+    <div class="repeat"><span class="label" style="margin:0;flex-basis:100%">Repeat this practice on</span>
+      <div class="days" id="repDays" role="group" aria-label="Practice days"><button type="button" class="dchip" data-wd="1" aria-pressed="false" aria-label="Monday">Mon</button><button type="button" class="dchip" data-wd="2" aria-pressed="false" aria-label="Tuesday">Tue</button><button type="button" class="dchip" data-wd="3" aria-pressed="false" aria-label="Wednesday">Wed</button><button type="button" class="dchip" data-wd="4" aria-pressed="false" aria-label="Thursday">Thu</button><button type="button" class="dchip" data-wd="5" aria-pressed="false" aria-label="Friday">Fri</button><button type="button" class="dchip" data-wd="6" aria-pressed="false" aria-label="Saturday">Sat</button><button type="button" class="dchip" data-wd="0" aria-pressed="false" aria-label="Sunday">Sun</button></div>
+      <span class="hint" style="margin:0">for</span>
+      <select id="repN" class="in" style="width:auto"><option value="0">this week only</option><option value="1">1 more week</option><option value="2">2 more weeks</option><option value="3">3 more weeks</option><option value="4" selected>4 more weeks</option><option value="5">5 more weeks</option><option value="6">6 more weeks</option><option value="7">7 more weeks</option><option value="8">8 more weeks</option><option value="9">9 more weeks</option><option value="10">10 more weeks</option><option value="11">11 more weeks</option><option value="12">12 more weeks</option></select>
+      <button class="btn small primary" id="repGo">Add practices</button></div>
+  </section>
+
+  <details class="card teamcard" id="teamCard">
+    <summary><span class="swatch" id="sw1"></span><span class="swatch" id="sw2"></span>Team colors &amp; logo</summary>
+    <div class="tbody">
+    <label class="field"><span class="label">Club or team name</span><input type="text" id="tName" class="in" maxlength="28" placeholder="e.g. Cascade Volleyball Club" autocomplete="off"></label>
+    <div class="field"><span class="label">Colors</span>
+      <div class="colors">
+        <label class="colorpick"><input type="color" id="tPrimary" aria-label="Primary color">Primary</label>
+        <label class="colorpick"><input type="color" id="tAccent" aria-label="Accent color">Accent</label>
+      </div>
+    </div>
+    <div class="field"><span class="label">Logo</span>
+      <div class="logorow">
+        <div class="logoprev" id="tLogoPrev">No logo</div>
+        <span class="btn small filebtn">Choose image<input type="file" id="tLogo" accept="image/*" aria-label="Choose team logo"></span>
+        <button class="btn small" id="tLogoClear" hidden>Remove logo</button>
+      </div>
+    </div>
+    <p class="teammsg" id="teamMsg"></p>
+    <div class="row"><button class="btn small" id="tReset">Restore default look</button></div>
+    <p class="hint" style="margin:0">Your name, colors and logo appear in the header, buttons and practice timer. Saved on this device.</p>
+    </div>
+  </details>
+
+  <section class="card" aria-label="Run and share">
+    <div class="row"><button class="btn go" id="startRun">▶ Start practice</button></div>
+    <div class="row">
+      <button class="btn small" id="copyPlan">Copy plan</button>
+      <button class="btn small" id="saveDefault">Make this my default</button>
+      <button class="btn small" id="resetDefault">Restore standard plan</button>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <p class="hint">Copy plan puts the schedule on your clipboard so you can text it to your assistant coaches. Practices are saved on this device.</p>
+  </section>
+</main>
+
+<section class="sheet" id="notesSheet" hidden aria-label="All coach's notes">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2>Coach's notes</h2><button class="btn primary" id="notesDone">Done</button></div>
+    <p class="hint" id="notesScope"></p>
+    <input id="notesSearch" class="in" type="search" placeholder="Search notes" aria-label="Search notes">
+    <div id="notesList" class="sched"></div>
+  </div>
+</section>
+<section class="sheet" id="teamSheet" hidden aria-label="Choose your teams">
+  <div class="sheet-in">
+    <div class="sheet-head"><h2>My teams</h2><button class="btn primary" id="teamsDone">Done</button></div>
+    <p class="hint">Add every team you coach. Then tag each practice with one or more teams and filter your schedule by team.</p>
+    <div class="card"><div class="label">Add a team</div>
+      <div class="row"><input id="customTeam" class="in" maxlength="30" placeholder="e.g. 14 National or JV Girls" enterkeyhint="done" style="flex:1"><button class="btn small primary" id="addCustom">Add</button></div></div>
+    <div id="teamGroups"></div>
+  </div>
+</section>
+<section class="run" id="run" hidden aria-label="Practice timer"></section>
+<section class="sb" id="sb" hidden aria-label="Scoreboard"></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const TYPES={
+  "warmup":{label:"Warm-up",desc:"Dynamic stretching, arm swings, footwork and light movement to get bodies ready.",cat:"warm"},
+  "pepper":{label:"Pepper",desc:"Partners pass, set and hit back and forth for ball control and touch.",cat:"warm"},
+  "ballctl":{label:"Ball control",desc:"Pass, set and dig to a target, with a partner, in groups or off the wall.",cat:"warm"},
+  "serving":{label:"Serving",desc:"Serve reps: float, topspin and target zones, plus serving under pressure.",cat:"serve"},
+  "passing":{label:"Passing",desc:"Forearm passing to a target: platform angle, footwork and reading the ball.",cat:"serve"},
+  "serverecv":{label:"Serve receive",desc:"Passers in formation take live serves and pass to the setter.",cat:"serve"},
+  "setting":{label:"Setting",desc:"Hand sets to targets: location, tempo, back sets and setting out of trouble.",cat:"attack"},
+  "hitlines":{label:"Hitting lines",desc:"Approach and attack from the outside, middle or right side.",cat:"attack"},
+  "blocking":{label:"Blocking",desc:"Footwork, timing and hand position at the net, solo and double blocks.",cat:"attack"},
+  "defense":{label:"Defense",desc:"Base positions, reading the hitter and digging hard-driven balls.",cat:"defense"},
+  "coverage":{label:"Hitter coverage",desc:"Cover your attacker and keep blocked balls alive.",cat:"defense"},
+  "transition":{label:"Transition",desc:"Dig, set, attack: moving from defense to offense.",cat:"defense"},
+  "1v1":{label:"1v1",desc:"Individual reps: ball control, defense and reading one opponent.",cat:"game"},
+  "2v2":{label:"2v2",desc:"Small-sided play: passing, communication and covering the court as a pair.",cat:"game"},
+  "3v3":{label:"3v3",desc:"Small-sided games with more touches per player.",cat:"game"},
+  "queens":{label:"Queen of the court",desc:"Winners stay on, challengers rotate in. Fast and competitive.",cat:"game"},
+  "wash":{label:"Wash drill",desc:"Win two rallies in a row to earn a big point. Builds focus and consistency.",cat:"game"},
+  "scrimmage":{label:"Scrimmage",desc:"6v6 game play: run your rotations, serve receive and transition. Tap Score to keep score.",cat:"game"},
+  "conditioning":{label:"Conditioning",desc:"Sprints, shuffles, jumps and core work for speed and endurance.",cat:"fit"},
+  "open":{label:"Open",desc:"Coach's choice: skill work, review or whatever practice needs.",cat:"other"},
+  "talk":{label:"Team talk",desc:"Goals, feedback, film or a huddle.",cat:"other"},
+  "cooldown":{label:"Cool down",desc:"Stretch and recover.",cat:"other"},
+  "custom":{label:"Custom",desc:"Your own drill. Add setup, reps or coaching points here.",cat:"other"},
+  "water":{label:"Water break",desc:"Hydrate and reset.",cat:"break"}
+};
+const lab=b=>b.type==='custom'||!TYPES[b.type]?((b.name||'').trim()||'Custom drill'):TYPES[b.type].label;
+const customNames=()=>{const m=new Map();S.plans.forEach(p=>(p.blocks||[]).forEach(b=>{const n=b.type==='custom'&&(b.name||'').trim();if(n&&!m.has(n.toLowerCase()))m.set(n.toLowerCase(),n);}));return [...m.values()].sort((a,b)=>a.localeCompare(b));};
+const CATS=[["warm", "Warm-up & ball control"], ["serve", "Serving & passing"], ["attack", "Setting, attacking & blocking"], ["defense", "Defense"], ["game", "Games"], ["fit", "Conditioning"], ["other", "Other"], ["break", "Breaks"]];
+const ORDER=Object.keys(TYPES);
+const QUICK=['warmup','serving','passing','hitlines','defense','scrimmage','custom','water'];
+const typeOptions=sel=>CATS.map(([c,n])=>`<optgroup label="${esc(n)}">${ORDER.filter(k=>TYPES[k].cat===c).map(k=>`<option value="${k}"${k===sel?' selected':''}>${esc(TYPES[k].label)}</option>`).join('')}</optgroup>`).join('');
+const STD_DEFAULT=[['warmup',15,''],['pepper',10,''],['serverecv',15,''],['water',5,''],['hitlines',15,''],['defense',15,''],['water',5,''],['scrimmage',30,''],['cooldown',10,'']];
+const KEY='practiceReady.v1';
+function fullName(t){return t;}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+
+function blocksFrom(tpl){return tpl.map(([type,min,notes])=>({id:uid(),type,min,notes:notes||''}));}
+function newPlan(name){const tpl=S.myDefault||STD_DEFAULT;const tm=S.filter&&S.filter!=='all'&&S.filter!=='none'?[S.filter]:(S.lastTeams||[]).slice();return {id:uid(),name:name||'Practice',date:today(),start:S.lastStart||'18:00',len:120,teams:tm,blocks:blocksFrom(tpl)};}
+
+let S={plans:[],cur:null,myDefault:null,lastStart:null,run:null,sound:true,myTeams:[],customTeams:[],filter:'all',lastTeams:[]};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&Array.isArray(o.plans))S=Object.assign(S,o);}}catch(e){}
+/* Template notes (e.g. "Cool down and team talk") belong to the block type they were written for. */
+const PRESET_NOTES=new Set(STD_DEFAULT.filter(d=>d[2]).map(d=>d[2].toLowerCase()));
+const isPreset=n=>PRESET_NOTES.has(String(n||'').trim().toLowerCase());
+S.plans.forEach(pl=>(pl.blocks||[]).forEach(b=>{if(b.type!=='open'&&isPreset(b.notes))b.notes='';}));
+if(Array.isArray(S.myDefault))S.myDefault.forEach(d=>{if(Array.isArray(d)&&d[0]!=='open'&&isPreset(d[2]))d[2]='';});
+if(!S.plans.length){const p=newPlan('Practice');S.plans.push(p);S.cur=p.id;}
+if(!S.plans.find(p=>p.id===S.cur))S.cur=S.plans[0].id;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+/* ---------- team look ---------- */
+const DEF_LOOK={name:'',primary:'#1f3a5f',accent:'#e8743b',logo:''};
+function teamLook(){S.look=Object.assign({},DEF_LOOK,S.look||{});return S.look;}
+function rgb(h){h=String(h||'').replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return isNaN(n)?[0,0,0]:[(n>>16)&255,(n>>8)&255,n&255];}
+function lum(h){const c=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*c[0]+.7152*c[1]+.0722*c[2];}
+function inkFor(h){return lum(h)>.42?'#10161f':'#ffffff';}
+function shade(h,f){const r=rgb(h);const o=f<0?r.map(v=>v*(1+f)):r.map(v=>v+(255-v)*f);return '#'+o.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');}
+function applyLook(){const t=teamLook(),st=document.documentElement.style,custom=t.primary!==DEF_LOOK.primary||t.accent!==DEF_LOOK.accent;
+  ['--brand','--brand-hi','--brand-ink','--accent','--accent-ink'].forEach(v=>st.removeProperty(v));
+  if(custom){const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+    const b=dark&&lum(t.primary)<.03?shade(t.primary,.25):t.primary;
+    st.setProperty('--brand',b);st.setProperty('--brand-hi',dark?(lum(b)<.25?shade(b,.6):b):(lum(b)>.35?shade(b,-.45):b));st.setProperty('--brand-ink',inkFor(b));st.setProperty('--accent',t.accent);st.setProperty('--accent-ink',inkFor(t.accent));}
+  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t.primary;
+  $('hdrName').textContent=t.name||'Practice Ready';$('hdrSub').textContent=t.name?'Practice planner':'Volleyball practice planner';
+  $('hdrImg').hidden=!t.logo;$('hdrIcon').style.display=t.logo?'none':'';if(t.logo)$('hdrImg').src=t.logo;
+  $('tName').value!==t.name&&document.activeElement!==$('tName')&&($('tName').value=t.name);
+  $('tPrimary').value=t.primary;$('tAccent').value=t.accent;$('sw1').style.background=t.primary;$('sw2').style.background=t.accent;
+  $('tLogoPrev').innerHTML=t.logo?`<img src="${t.logo}" alt="Team logo">`:'No logo';$('tLogoClear').hidden=!t.logo;}
+function teamMsg(t){$('teamMsg').textContent=t||'';}
+const plan=()=>S.plans.find(p=>p.id===S.cur);
+
+/* time helpers */
+function toMin(hhmm){const [h,m]=(hhmm||'18:00').split(':').map(Number);return (h||0)*60+(m||0);}
+function clock(min){min=((Math.round(min)%1440)+1440)%1440;const h=Math.floor(min/60),m=min%60,ap=h>=12?'PM':'AM',h12=h%12||12;return `${h12}:${String(m).padStart(2,'0')} ${ap}`;}
+function clockShort(min){return clock(min).replace(' AM','').replace(' PM','');}
+function total(p){return p.blocks.reduce((a,b)=>a+(+b.min||0),0);}
+function dateLabel(d){if(!d)return '';const x=new Date(d+'T12:00');return isNaN(x)?d:x.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});}
+
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._h);el._h=setTimeout(()=>el.classList.remove('show'),3200);}
+function msg(t){$('msg').textContent=t||'';clearTimeout(msg._h);if(t)msg._h=setTimeout(()=>$('msg').textContent='',4000);}
+
+/* ---------- render ---------- */
+const teamsOf=p=>Array.isArray(p.teams)?p.teams:[];
+function pTitle(p){return (p.date?dateLabel(p.date):'No date')+' · '+clock(toMin(p.start));}
+function pTeams(p){return teamsOf(p).length?teamsOf(p).join(', '):'No team';}
+function inFilter(p){const f=S.filter||'all';if(f==='all')return true;if(f==='none')return !teamsOf(p).length;return teamsOf(p).includes(f);}
+function teamLine(p){const t=teamsOf(p);return t.length?t.join(', '):'';}
+function sortedAll(){return S.plans.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.start).localeCompare(String(b.start)));}
+function sortedPlans(){return sortedAll().filter(inFilter);}
+function knownTeams(){const all=[...S.myTeams];S.plans.forEach(p=>teamsOf(p).forEach(t=>{if(!all.includes(t))all.push(t);}));return all;}
+function renderFilter(){const kt=knownTeams(),f=S.filter||'all';
+  if(f!=='all'&&f!=='none'&&!kt.includes(f))S.filter='all';
+  const n=t=>S.plans.filter(p=>teamsOf(p).includes(t)).length,none=S.plans.filter(p=>!teamsOf(p).length).length;
+  const opt=t=>`<option value="${esc(t)}">${esc(fullName(t))}${n(t)?` (${n(t)})`:''}</option>`;
+  const others=kt.filter(t=>!S.myTeams.includes(t));
+  $('teamFilter').innerHTML=`<option value="all">All practices (${S.plans.length})</option>`
+    +(none?`<option value="none">No team yet (${none})</option>`:'')
+    +(S.myTeams.length?`<optgroup label="My teams">${S.myTeams.map(opt).join('')}</optgroup>`:'')
+    +(others.length?`<optgroup label="Other teams">${others.map(opt).join('')}</optgroup>`:'');
+  $('teamFilter').value=S.filter||'all';}
+function renderTeamChips(){const p=plan(),mine=knownTeams(),on=teamsOf(p);
+  $('tChips').innerHTML=(mine.length?mine.map(t=>`<button class="tchip" data-team="${esc(t)}" aria-pressed="${on.includes(t)}">${esc(t)}</button>`).join(''):'')
+    +`<button class="tchip edit" data-team-edit="1">${S.myTeams.length?'Edit my teams':'+ Add your teams'}</button>`;}
+function sortedPlansUnused(){return S.plans.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.start).localeCompare(String(b.start)));}
+function renderOptions(){if(!$('planSel'))return;const list=sortedPlans();if(!list.find(p=>p.id===S.cur))list.unshift(plan());$('planSel').innerHTML=list.map(p=>`<option value="${p.id}"${p.id===S.cur?' selected':''}>${esc(pTitle(p)+' · '+pTeams(p))}</option>`).join('');}
+/* ---------- weeks (Mon–Sun) ---------- */
+const dstr=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const asDate=x=>new Date((x||today())+'T12:00');
+function monOf(x){const d=asDate(x);if(isNaN(d))return null;d.setDate(d.getDate()-((d.getDay()+6)%7));return dstr(d);}
+function addDays(x,n){const d=asDate(x);d.setDate(d.getDate()+n);return dstr(d);}
+function shortDay(x){const d=asDate(x);return isNaN(d)?'':d.toLocaleDateString(undefined,{month:'short',day:'numeric'});}
+function weekName(mon){const t=monOf(today()),diff=Math.round((asDate(mon)-asDate(t))/864e5/7);
+  return diff===0?'This week':diff===1?'Next week':diff===-1?'Last week':'Week of '+shortDay(mon);}
+function weekRange(mon){return shortDay(mon)+' – '+shortDay(addDays(mon,6));}
+let wkView=null,wkFor=null;
+function renderWeek(){const el=$('wkStrip');if(!el)return;const p=plan();
+  if(wkFor!==S.cur||!wkView){wkView=monOf(p.date)||monOf(today());wkFor=S.cur;}
+  const end=addDays(wkView,6),list=sortedPlans().filter(x=>x.date>=wkView&&x.date<=end),now=today();
+  el.innerHTML=`<div class="wtitle">${(()=>{const n=weekName(wkView),named=!n.startsWith('Week of');return `<span>${esc(named?n:weekRange(wkView))}</span><span>${named?esc(weekRange(wkView))+' · ':''}${list.length} practice${list.length===1?'':'s'}</span>`;})()}</div>
+    <button class="wnav" data-w="-7" aria-label="Previous week">‹</button>
+    <div class="wchips">${list.length?list.map(x=>`<button class="wchip${x.id===S.cur?' cur':''}${x.date<now?' past':''}" data-pid="${x.id}" aria-label="Open ${esc(pTitle(x))}"${x.id===S.cur?' aria-current="true"':''}><b>${esc(asDate(x.date).toLocaleDateString(undefined,{weekday:'short'})+' '+asDate(x.date).getDate())}</b><span>${esc(clock(toMin(x.start)))}</span></button>`).join(''):'<span class="wnone">No practices this week</span>'}</div>
+    <button class="wnav" data-w="7" aria-label="Next week">›</button>`;
+  const c=el.querySelector('.wchip.cur');if(c)c.scrollIntoView({block:'nearest',inline:'nearest'});}
+function renderSched(){const el=$('sched');if(!el)return;const list=sortedPlans();
+  if(!list.length){el.innerHTML=`<p class="hint">No practices for ${esc(S.filter==='none'?'this filter':fullName(S.filter))} yet. Tap + New practice to add one.</p>`;return;}
+  const row=p=>`<div class="srow${p.id===S.cur?' cur':''}" data-pid="${p.id}">
+    <button class="sname" data-s="open">${esc(pTitle(p))}</button>
+    <div class="ttags">${teamsOf(p).length?teamsOf(p).map(t=>`<span class="ttag">${esc(t)}</span>`).join(''):'<span class="ttag none">No team</span>'}${(p.coachNotes||'').trim()?'<span class="ttag note-ind">Notes</span>':''}</div>
+    <input class="in" type="date" data-s="date" value="${esc(p.date||'')}" aria-label="Date for practice ${esc(pTitle(p))}">
+    <input class="in" type="time" step="300" data-s="start" value="${esc(p.start||'18:00')}" aria-label="Start time for practice ${esc(pTitle(p))}"></div>`;
+  const groups=new Map(),undated=[];list.forEach(p=>{const m=monOf(p.date);if(!p.date||!m){undated.push(p);return;}if(!groups.has(m))groups.set(m,[]);groups.get(m).push(p);});
+  const thisMon=monOf(today()),past=[],cur=[];
+  groups.forEach((ps,m)=>{const h=`<div class="wkhead${m===thisMon?' now':''}">${(()=>{const n=weekName(m),named=!n.startsWith('Week of');return `<span>${esc(named?n:weekRange(m))}</span><small>${named?esc(weekRange(m))+' · ':''}${ps.length} practice${ps.length===1?'':'s'}</small>`;})()}</div>`+ps.map(row).join('');(m<thisMon?past:cur).push(h);});
+  const hasCurOld=list.some(p=>p.id===S.cur&&p.date&&monOf(p.date)<thisMon);
+  el.innerHTML=(past.length?`<details class="older"${hasCurOld?' open':''}><summary>Earlier practices (${list.filter(p=>p.date&&monOf(p.date)<thisMon).length})</summary><div class="sched-in">${past.join('')}</div></details>`:'')
+    +cur.join('')+(undated.length?`<div class="wkhead"><span>No date</span></div>`+undated.map(row).join(''):'');}
+function renderPicker(){
+  renderFilter();renderOptions();renderSched();renderWeek();renderRepDays();renderTeamChips();
+  const p=plan();$('pDate').value=p.date||'';$('pStart').value=p.start||'18:00';$('pLen').value=String(p.len||120);
+}
+function renderBudget(){
+  const p=plan(),t=total(p),L=+p.len||120,diff=L-t,scale=Math.max(L,t);
+  const segs=p.blocks.map(b=>`<span style="width:${(b.min/scale*100).toFixed(2)}%;background:var(--t-${b.type})" title="${esc(lab(b))} ${b.min} min"></span>`).join('');
+  const chip=diff===0?'<span class="chip ok">Fits exactly</span>':diff>0?`<span class="chip under">${diff} min left to plan</span>`:`<span class="chip over">${-diff} min over</span>`;
+  const st=toMin(p.start);
+  $('budget').innerHTML=`<div class="bar" aria-hidden="true">${segs}</div>
+    <div class="btext"><span><b>${t}</b> of ${L} min planned · ${clock(st)} to ${clock(st+t)}</span>${chip}</div>`;
+}
+function renderBlocks(){
+  const p=plan(),st=toMin(p.start);let at=st;
+  if(!p.blocks.length){$('blocks').innerHTML='<div class="card empty">No blocks yet. Add one below.</div>';return;}
+  $('blocks').innerHTML=p.blocks.map((b,i)=>{const from=at;at+=+b.min||0;
+    return `<article class="blk" style="--c:var(--t-${b.type})" data-id="${b.id}">
+      <div class="blk-top">
+        <div class="when"><b>${clockShort(from)}</b>${clockShort(at)}</div>
+        <select class="type" data-f="type" aria-label="Block type">${typeOptions(TYPES[b.type]?b.type:'custom')}</select>
+      </div>
+      ${b.type==='custom'?`<input class="dname" data-f="name" type="text" maxlength="40" list="drillNames" autocomplete="off" enterkeyhint="done" placeholder="Drill name, e.g. Pepper or Butterfly" aria-label="Custom drill name" value="${esc(b.name||'')}">`:''}
+      <textarea class="notes" data-f="notes" rows="1" placeholder="${esc((TYPES[b.type]||TYPES.custom).desc)}" aria-label="Notes">${esc(b.notes)}</textarea>
+      <div class="blk-bot">
+      <div class="dur"><button data-a="minus" aria-label="5 minutes less">−</button><input data-f="min" type="number" inputmode="numeric" min="1" max="120" value="${b.min}" aria-label="Minutes"><small>min</small><button data-a="plus" aria-label="5 minutes more">+</button></div>
+      <div class="blk-actions">
+        <button data-a="up" aria-label="Move up"${i===0?' disabled':''}>↑</button>
+        <button data-a="down" aria-label="Move down"${i===p.blocks.length-1?' disabled':''}>↓</button>
+        ${['scrimmage','wash','queens','3v3','2v2'].includes(b.type)?'<button data-a="score" class="sbopen" aria-label="Open scoreboard">Score</button>':''}<button data-a="copy" aria-label="Duplicate block">Copy</button>
+        <button data-a="del" class="del" aria-label="Delete block">Delete</button>
+      </div></div></article>`;}).join('');
+  document.querySelectorAll('.notes').forEach(grow);
+  let dl=$('drillNames');if(!dl){dl=document.createElement('datalist');dl.id='drillNames';document.body.appendChild(dl);}
+  dl.innerHTML=customNames().map(n=>`<option value="${esc(n)}">`).join('');
+}
+function grow(t){t.style.height='auto';t.style.height=Math.min(240,t.scrollHeight+2)+'px';}
+function renderAdds(){$('addMore').innerHTML='<option value="">+ More drills…</option>'+typeOptions('');$('adds').innerHTML=QUICK.map(k=>`<button class="add" data-add="${k}" style="--c:var(--t-${k})" title="${esc(TYPES[k].desc)}">${TYPES[k].label}</button>`).join('');}
+function renderNotes(){const p=plan(),t=$('cNotes');if(document.activeElement!==t)t.value=p.coachNotes||'';growN();
+  $('cNotesInfo').textContent=p.notesAt?'Last edited '+new Date(p.notesAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'. Saved on this device.':'Saved on this device with this practice. Find past notes any time with View all notes.';}
+function growN(){const t=$('cNotes');t.style.height='auto';t.style.height=Math.max(110,Math.min(480,t.scrollHeight+2))+'px';}
+function renderAll(){applyLook();renderNotes();renderPicker();renderBudget();renderBlocks();}
+function refreshTimes(){const p=plan();let at=toMin(p.start);document.querySelectorAll('.blk').forEach((el,i)=>{const b=p.blocks[i];const from=at;at+=+b.min||0;el.querySelector('.when').innerHTML=`<b>${clockShort(from)}</b>${clockShort(at)}`;});renderBudget();}
+
+/* ---------- plan events ---------- */
+
+function setDate(v){if(!v||plan().date===v)return;plan().date=v;save();renderOptions();renderSched();wkFor=null;repFor=null;renderWeek();renderRepDays();}
+['input','change','blur'].forEach(ev=>$('pDate').addEventListener(ev,e=>setDate(e.target.value)));
+function setStart(v){if(!v||plan().start===v)return;plan().start=v;S.lastStart=v;save();refreshTimes();renderSched();renderWeek();}
+['input','change','blur'].forEach(ev=>$('pStart').addEventListener(ev,e=>setStart(e.target.value)));
+$('pLen').addEventListener('change',e=>{plan().len=+e.target.value;save();renderBudget();});
+$('newPlan').addEventListener('click',()=>{const p=newPlan('Practice');S.plans.push(p);S.cur=p.id;save();renderAll();$('pDate').focus();msg('New practice made from your default plan. Set its date and teams.');});
+$('dupPlan').addEventListener('click',()=>{const o=plan(),p=JSON.parse(JSON.stringify(o));p.id=uid();p.date=today();p.coachNotes='';delete p.notesAt;p.blocks.forEach(b=>b.id=uid());S.plans.push(p);S.cur=p.id;save();renderAll();msg('Practice duplicated.');});
+$('delPlan').addEventListener('click',e=>{const b=e.currentTarget;
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap to delete';setTimeout(()=>{delete b.dataset.armed;b.textContent='Delete';},3000);return;}
+  delete b.dataset.armed;b.textContent='Delete';
+  S.plans=S.plans.filter(p=>p.id!==S.cur);if(!S.plans.length)S.plans.push(newPlan('Practice'));S.cur=S.plans[0].id;save();renderAll();msg('Practice deleted.');});
+
+/* ---------- team events ---------- */
+$('teamFilter').addEventListener('change',e=>{S.filter=e.target.value;const list=sortedPlans();if(list.length&&!list.find(p=>p.id===S.cur))S.cur=list[list.length-1].id;save();renderAll();});
+$('tChips').addEventListener('click',e=>{if(e.target.closest('[data-team-edit]')){openTeams();return;}const b=e.target.closest('[data-team]');if(!b)return;
+  const p=plan(),t=b.dataset.team,arr=teamsOf(p).slice(),i=arr.indexOf(t);if(i>=0)arr.splice(i,1);else arr.push(t);p.teams=arr;S.lastTeams=arr.slice();save();
+  b.setAttribute('aria-pressed',arr.includes(t));renderFilter();renderOptions();renderSched();});
+function openTeams(){renderTeamList();$('teamSheet').hidden=false;document.body.style.overflow='hidden';$('teamSheet').scrollTop=0;if(!S.myTeams.length)setTimeout(()=>$('customTeam').focus(),50);}
+function renderTeamList(){const n=t=>S.plans.filter(p=>teamsOf(p).includes(t)).length;
+  $('teamGroups').innerHTML=S.myTeams.length?`<div class="card"><div class="label">My teams</div><div class="tlist">${S.myTeams.map((t,i)=>`<div class="trow" data-i="${i}">
+    <input class="in" data-rename value="${esc(t)}" maxlength="30" aria-label="Team name">
+    <span class="tcount">${n(t)} practice${n(t)===1?'':'s'}</span>
+    <button class="btn small danger" data-remove aria-label="Remove ${esc(t)}">Remove</button></div>`).join('')}</div>
+    <p class="hint" style="margin:0">Renaming a team updates every practice tagged with it. Removing a team keeps your practices; they just lose that tag.</p></div>`
+    :'<p class="hint">No teams yet. Add the first one above.</p>';}
+function closeTeams(){$('teamSheet').hidden=true;document.body.style.overflow='';renderAll();}
+function addTeam(){const v=$('customTeam').value.trim().replace(/\s+/g,' ');if(!v)return;
+  if(!S.myTeams.some(t=>t.toLowerCase()===v.toLowerCase()))S.myTeams.push(v);$('customTeam').value='';save();renderTeamList();$('customTeam').focus();}
+$('addCustom').addEventListener('click',addTeam);
+$('customTeam').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTeam();}});
+$('teamGroups').addEventListener('change',e=>{const inp=e.target.closest('[data-rename]');if(!inp)return;const i=+inp.closest('.trow').dataset.i,old=S.myTeams[i],v=inp.value.trim().replace(/\s+/g,' ');
+  if(!v||v===old){inp.value=old;return;}if(S.myTeams.some((t,k)=>k!==i&&t.toLowerCase()===v.toLowerCase())){inp.value=old;toast('You already have a team with that name.');return;}
+  S.myTeams[i]=v;S.plans.forEach(p=>{if(Array.isArray(p.teams))p.teams=p.teams.map(t=>t===old?v:t);});S.lastTeams=(S.lastTeams||[]).map(t=>t===old?v:t);if(S.filter===old)S.filter=v;save();renderTeamList();});
+$('teamGroups').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(!b)return;
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap to remove';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Remove';}},3000);return;}
+  const i=+b.closest('.trow').dataset.i,old=S.myTeams[i];S.myTeams.splice(i,1);S.plans.forEach(p=>{if(Array.isArray(p.teams))p.teams=p.teams.filter(t=>t!==old);});S.lastTeams=(S.lastTeams||[]).filter(t=>t!==old);if(S.filter===old)S.filter='all';save();renderTeamList();});
+$('teamsDone').addEventListener('click',closeTeams);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('teamSheet').hidden)closeTeams();});
+
+/* ---------- schedule events ---------- */
+function schedSet(e){const t=e.target,f=t.dataset.s;if(f!=='date'&&f!=='start')return;const row=t.closest('.srow');const p=S.plans.find(x=>x.id===row.dataset.pid);if(!p||!t.value||p[f]===t.value)return;
+  p[f]=t.value;if(f==='start')S.lastStart=t.value;save();renderOptions();renderWeek();
+  row.querySelector('.sname').textContent=pTitle(p);
+  if(p.id===S.cur){$('pDate').value=p.date||'';$('pStart').value=p.start||'18:00';refreshTimes();}}
+['input','change'].forEach(ev=>$('sched').addEventListener(ev,schedSet));
+$('sched').addEventListener('focusout',e=>{schedSet(e);setTimeout(()=>{if(!$('sched').contains(document.activeElement))renderSched();},300);});
+$('sched').addEventListener('click',e=>{const b=e.target.closest('[data-s="open"]');if(!b)return;S.cur=b.closest('.srow').dataset.pid;save();renderAll();window.scrollTo({top:0,behavior:'smooth'});});
+$('wkStrip').addEventListener('click',e=>{const n=e.target.closest('[data-w]');if(n){wkView=addDays(wkView,+n.dataset.w);renderWeek();return;}
+  const c=e.target.closest('[data-pid]');if(c){S.cur=c.dataset.pid;save();renderAll();}});
+let repSel=null,repFor=null;
+function renderRepDays(){const p=plan();if(repFor!==S.cur||!repSel){const d=asDate(p.date);repSel=new Set(isNaN(d)?[]:[d.getDay()]);repFor=S.cur;}
+  document.querySelectorAll('#repDays .dchip').forEach(b=>b.setAttribute('aria-pressed',repSel.has(+b.dataset.wd)?'true':'false'));}
+$('repDays').addEventListener('click',e=>{const b=e.target.closest('.dchip');if(!b)return;const wd=+b.dataset.wd;repSel.has(wd)?repSel.delete(wd):repSel.add(wd);renderRepDays();});
+$('repGo').addEventListener('click',()=>{const src=plan(),n=+$('repN').value||0;const base=asDate(src.date);if(!src.date||isNaN(base)){msg('Set a date for this practice first.');return;}
+  if(!repSel||!repSel.size){msg('Pick at least one practice day.');return;}
+  const mon=monOf(src.date);let added=0;
+  for(let k=0;k<=n;k++)for(let o=0;o<7;o++){const ds=addDays(mon,7*k+o);if(ds<=src.date||!repSel.has(asDate(ds).getDay()))continue;
+    if(S.plans.some(p=>p.date===ds&&p.start===src.start&&pTeams(p)===pTeams(src)))continue;
+    const c=JSON.parse(JSON.stringify(src));c.id=uid();c.date=ds;c.coachNotes='';delete c.notesAt;delete c.sb;c.blocks.forEach(b=>b.id=uid());S.plans.push(c);added++;}
+  save();renderOptions();renderSched();renderWeek();renderFilter();
+  msg(added?`Added ${added} practice${added>1?'s':''}. Change any date in the schedule above.`:'Those practices are already on the schedule.');});
+
+/* ---------- team look events ---------- */
+$('tName').addEventListener('input',e=>{teamLook().name=e.target.value.trim();save();applyLook();});
+['input','change'].forEach(ev=>{$('tPrimary').addEventListener(ev,e=>{teamLook().primary=e.target.value;save();applyLook();});
+  $('tAccent').addEventListener(ev,e=>{teamLook().accent=e.target.value;save();applyLook();});});
+$('tLogo').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';teamMsg('');if(!f)return;
+  if(!/^image\//.test(f.type)){teamMsg('That file is not an image. Choose a PNG or JPG.');return;}
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{const max=256,k=Math.min(1,max/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*k)),h=Math.max(1,Math.round(img.height*k));
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(url);
+    let d=c.toDataURL('image/png');if(d.length>300000)d=c.toDataURL('image/jpeg',.85);teamLook().logo=d;save();applyLook();};
+  img.onerror=()=>{URL.revokeObjectURL(url);teamMsg('That image could not be opened. Try a PNG or JPG.');};img.src=url;});
+$('tLogoClear').addEventListener('click',()=>{teamLook().logo='';save();applyLook();});
+$('tReset').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap to restore';setTimeout(()=>{delete b.dataset.armed;b.textContent='Restore default look';},3000);return;}
+  delete b.dataset.armed;b.textContent='Restore default look';const nm=teamLook().name;S.look=Object.assign({},DEF_LOOK,{name:nm});save();applyLook();});
+$('hdrLogo').addEventListener('click',()=>{const c=$('teamCard');c.open=true;c.scrollIntoView({behavior:'smooth',block:'start'});});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyLook);
+
+/* ---------- block events ---------- */
+const blkOf=el=>{const a=el.closest('.blk');if(!a)return null;const p=plan();const i=p.blocks.findIndex(b=>b.id===a.dataset.id);return i<0?null:{p,i,b:p.blocks[i]};};
+$('blocks').addEventListener('click',e=>{const btn=e.target.closest('button[data-a]');if(!btn)return;const o=blkOf(btn);if(!o)return;const {p,i,b}=o,a=btn.dataset.a;
+  if(a==='minus'||a==='plus'){const step=5,v=+b.min||0;b.min=a==='plus'?Math.min(120,(v%step?Math.ceil(v/step)*step:v+step)):Math.max(1,(v%step?Math.floor(v/step)*step:v-step)||1);
+    btn.parentNode.querySelector('input').value=b.min;save();refreshTimes();return;}
+  if(a==='up'&&i>0){[p.blocks[i-1],p.blocks[i]]=[p.blocks[i],p.blocks[i-1]];}
+  else if(a==='down'&&i<p.blocks.length-1){[p.blocks[i+1],p.blocks[i]]=[p.blocks[i],p.blocks[i+1]];}
+  else if(a==='score'){openSB();return;}
+  else if(a==='copy'){p.blocks.splice(i+1,0,Object.assign({},b,{id:uid()}));}
+  else if(a==='del'){if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='Tap to delete';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='Delete';}},3000);return;}p.blocks.splice(i,1);}
+  else return;
+  save();renderBlocks();renderBudget();});
+$('blocks').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;const o=blkOf(e.target);if(!o)return;
+  if(f==='notes'){o.b.notes=e.target.value;grow(e.target);save();}
+  else if(f==='name'){o.b.name=e.target.value;save();renderBudget();}
+  else if(f==='min'){const v=parseInt(e.target.value,10);if(v>=1&&v<=180){o.b.min=v;save();refreshTimes();}}});
+$('blocks').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const o=blkOf(e.target);if(!o)return;
+  if(f==='type'){o.b.type=e.target.value;if(isPreset(o.b.notes))o.b.notes='';save();renderBlocks();renderBudget();}
+  else if(f==='min'){const v=parseInt(e.target.value,10);o.b.min=v>=1&&v<=180?v:(o.b.min||5);e.target.value=o.b.min;save();refreshTimes();}});
+$('adds').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addBlock(b.dataset.add);});
+$('addMore').addEventListener('change',e=>{const k=e.target.value;e.target.value='';if(k)addBlock(k);});
+function addBlock(k){const p=plan();
+  const left=(+p.len||120)-total(p),min=k==='water'?5:Math.max(5,Math.min(15,left>0?left:15));
+  p.blocks.push({id:uid(),type:k,min,notes:''});save();renderBlocks();renderBudget();
+  if(k==='custom'){const inp=document.querySelector('.blk:last-of-type .dname');if(inp)inp.focus({preventScroll:true});}
+  const last=document.querySelector('.blk:last-of-type');if(last)last.scrollIntoView({behavior:'smooth',block:'center'});}
+
+/* ---------- share and defaults ---------- */
+function planText(p){let at=toMin(p.start);const lines=[`${teamLook().name||'Practice'} · ${p.date?dateLabel(p.date):'No date'}`,...(teamsOf(p).length?[`Teams: ${teamsOf(p).join(', ')}`]:[]),`${clock(at)} to ${clock(at+total(p))} (${total(p)} min)`,''];
+  p.blocks.forEach(b=>{const from=at;at+=+b.min;lines.push(`${clockShort(from)}–${clockShort(at)}  ${lab(b)} (${b.min} min)${b.notes?' · '+b.notes.replace(/\s+/g,' '):''}`);});
+  return lines.join('\n');}
+$('copyPlan').addEventListener('click',async()=>{const t=planText(plan());
+  try{await navigator.clipboard.writeText(t);msg('Plan copied. Paste it into a text or email.');}
+  catch(e){msg('Copy was blocked here. Select the text below and copy it.');let pre=$('copyFallback');if(!pre){pre=document.createElement('pre');pre.id='copyFallback';pre.style.cssText='white-space:pre-wrap;user-select:text;background:var(--bg);padding:10px;border-radius:8px;margin:0';$('msg').after(pre);}pre.textContent=t;}});
+$('saveDefault').addEventListener('click',()=>{S.myDefault=plan().blocks.map(b=>[b.type,b.min,b.notes]);save();msg('Saved. New practices will start from this plan.');});
+$('resetDefault').addEventListener('click',e=>{const b=e.currentTarget;
+  if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap to replace this plan';setTimeout(()=>{delete b.dataset.armed;b.textContent='Restore standard plan';},3000);return;}
+  delete b.dataset.armed;b.textContent='Restore standard plan';S.myDefault=null;plan().blocks=blocksFrom(STD_DEFAULT);plan().len=120;save();renderAll();msg('This practice now uses the standard plan.');});
+
+/* ---------- run mode ---------- */
+let tickH=null,wake=null,actx=null,lastWarn=-1;
+function beep(times,freq){if(!S.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  for(let k=0;k<times;k++){const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime+k*0.32;o.frequency.value=freq||880;o.type='sine';
+    g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.5,t0+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+0.25);o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+0.27);}}catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(times>1?[200,120,200,120,200]:150);}catch(e){}}
+function runPlan(){return S.run&&S.plans.find(p=>p.id===S.run.planId);}
+function remainingMs(){const r=S.run;return r.paused?r.left:Math.max(0,r.endsAt-Date.now());}
+function startRun(){const p=plan();if(!p.blocks.length){msg('Add a block first.');return;}
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();}catch(e){}
+  S.run={planId:p.id,idx:0,paused:false,endsAt:Date.now()+p.blocks[0].min*60000,left:0,done:false};save();openRun();}
+function openRun(){$('run').hidden=false;document.body.style.overflow='hidden';
+  try{if(navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{});}catch(e){}
+  clearInterval(tickH);tickH=setInterval(tick,250);drawRun();}
+function closeRun(){S.run=null;save();clearInterval(tickH);$('run').hidden=true;document.body.style.overflow='';try{if(wake){wake.release();wake=null;}}catch(e){}}
+function advance(silent){const p=runPlan(),r=S.run;if(!p)return closeRun();
+  if(r.idx>=p.blocks.length-1){r.done=true;r.paused=true;r.left=0;save();if(!silent)beep(3,660);drawRun();return;}
+  const carry=r.paused?0:Math.min(0,r.endsAt-Date.now());r.idx++;
+  const ms=p.blocks[r.idx].min*60000;if(r.paused)r.left=ms;else r.endsAt=Date.now()+ms+carry;lastWarn=-1;save();
+  if(!silent){beep(3,880);toast(`Next: ${TYPES[p.blocks[r.idx].type].label}`);}drawRun();}
+function tick(){const r=S.run;if(!r||r.done)return;const left=remainingMs();
+  if(!r.paused){if(left<=0){advance(false);return;}
+    if(left<=60000&&left>59000&&lastWarn!==r.idx){lastWarn=r.idx;beep(1,660);}}
+  drawClock();}
+function fmt(ms){const s=Math.ceil(ms/1000),m=Math.floor(s/60);return `${m}:${String(s%60).padStart(2,'0')}`;}
+function drawClock(){const r=S.run,p=runPlan();if(!r||!p||r.done)return;const b=p.blocks[r.idx],left=remainingMs(),tot=b.min*60000;
+  const c=$('rClock');if(c){c.textContent=fmt(left);c.classList.toggle('low',left<=60000);}
+  const g=$('rProg');if(g)g.style.width=Math.min(100,Math.max(0,100*(1-left/tot))).toFixed(1)+'%';
+  const pp=$('rPP');if(pp)pp.textContent=r.paused?'▶ Resume':'❚❚ Pause';
+  const now=$('rNow');if(now)now.textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
+function drawRun(){const r=S.run,p=runPlan();if(!r||!p){closeRun();return;}
+  const el=$('run');
+  if(r.done){el.innerHTML=`<div class="run-top"><span class="t">${esc(pTeams(p))}</span><button class="btn small" data-r="close">Close</button></div>
+    <div class="run-main"><div class="done-screen"><b>Practice done</b><p>${p.blocks.length} blocks · ${total(p)} minutes</p><p>Nice work, coach.</p><button class="btn primary" data-r="close">Back to the plan</button></div></div>`;return;}
+  const b=p.blocks[r.idx],nx=p.blocks[r.idx+1];let at=toMin(p.start);for(let k=0;k<r.idx;k++)at+=p.blocks[k].min;
+  const tot=total(p);
+  const overall=p.blocks.map((x,k)=>`<span class="${k<r.idx?'done':k===r.idx?'cur':''}" style="width:${(x.min/tot*100).toFixed(2)}%;background:var(--t-${x.type})"></span>`).join('');
+  el.innerHTML=`<div class="run-top"><span class="t">${teamsOf(p).length?esc(teamsOf(p).join(', '))+' · ':''}Block ${r.idx+1} of ${p.blocks.length} · <span id="rNow"></span></span>
+      <div class="row"><button class="btn small" data-r="sound" aria-pressed="${S.sound}">${S.sound?'🔔 Sound on':'🔕 Sound off'}</button><button class="btn small" data-r="end">End</button></div></div>
+    <div class="run-overall" aria-hidden="true">${overall}</div>
+    <div class="run-main" style="--c:var(--t-${b.type})">
+      <div class="run-when">${clock(at)} – ${clock(at+b.min)} · ${b.min} min</div>
+      <div class="run-type">${esc(lab(b))}</div>
+      <div class="run-clock" id="rClock" aria-live="off"></div>
+      <div class="run-prog"><i id="rProg"></i></div>
+      <div class="run-notes">${esc(b.notes||TYPES[b.type].desc)}</div>
+    </div>
+    <div class="run-next">${nx?`<span>Up next</span><b style="color:var(--t-${nx.type})">${esc(lab(nx))}</b><span>${nx.min} min</span>`:'<span>Last block</span><b>Finish strong</b><span></span>'}</div>
+    <div class="run-ctrl"><button data-r="back" aria-label="Previous block">◀ Back</button><button class="pp" id="rPP" data-r="pp"></button><button data-r="next" aria-label="Next block">Next ▶</button></div>
+    <div class="run-sub">${b.type==='scrimmage'?'<button data-r="score" class="sbopen">Scoreboard</button>':''}<button data-r="minus">−1 min</button><button data-r="plus">+1 min</button><button data-r="restart">Restart block</button></div>`;
+  drawClock();}
+$('run').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const a=b.dataset.r,r=S.run,p=runPlan();
+  try{if(actx&&actx.state==='suspended')actx.resume();}catch(x){}
+  if(a==='close'){closeRun();return;}
+  if(a==='score'){openSB();return;}
+  if(a==='end'){if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap to end';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='End';}},3000);return;}closeRun();return;}
+  if(!r||!p)return;
+  if(a==='sound'){S.sound=!S.sound;save();drawRun();if(S.sound)beep(1,880);return;}
+  if(a==='pp'){if(r.paused){r.paused=false;r.endsAt=Date.now()+r.left;}else{r.left=remainingMs();r.paused=true;}save();drawClock();return;}
+  if(a==='next'){advance(true);return;}
+  if(a==='back'){if(r.idx>0)r.idx--;const ms=p.blocks[r.idx].min*60000;if(r.paused)r.left=ms;else r.endsAt=Date.now()+ms;lastWarn=-1;save();drawRun();return;}
+  if(a==='restart'){const ms=p.blocks[r.idx].min*60000;if(r.paused)r.left=ms;else r.endsAt=Date.now()+ms;lastWarn=-1;save();drawClock();return;}
+  if(a==='plus'||a==='minus'){const d=a==='plus'?60000:-60000;if(r.paused)r.left=Math.max(1000,r.left+d);else r.endsAt=Math.max(Date.now()+1000,r.endsAt+d);save();drawClock();return;}});
+$('startRun').addEventListener('click',startRun);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.run&&!S.run.done){
+  /* catch up on blocks that finished while the phone was locked */
+  const p=runPlan();let guard=0;while(S.run&&!S.run.paused&&!S.run.done&&S.run.endsAt<=Date.now()&&guard++<50){
+    if(S.run.idx>=p.blocks.length-1){S.run.done=true;break;}const over=Date.now()-S.run.endsAt;S.run.idx++;S.run.endsAt=Date.now()+p.blocks[S.run.idx].min*60000-over;}
+  save();drawRun();
+  try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{});}catch(e){}}});
+document.addEventListener('keydown',e=>{if($('run').hidden)return;if(e.key===' '){e.preventDefault();$('rPP')&&$('rPP').click();}else if(e.key==='ArrowRight'){advance(true);}});
+
+
+
+/* ---------- coach's notes ---------- */
+$('cNotes').addEventListener('input',e=>{const p=plan();p.coachNotes=e.target.value;p.notesAt=Date.now();save();growN();
+  clearTimeout(window.__cn);window.__cn=setTimeout(()=>{renderSched();renderNotes();},800);});
+function drawNotes(){const q=($('notesSearch').value||'').trim().toLowerCase();
+  const list=sortedPlans().filter(p=>(p.coachNotes||'').trim()).reverse().filter(p=>!q||(p.coachNotes+' '+pTeams(p)+' '+pTitle(p)).toLowerCase().includes(q));
+  const hl=t=>{let h=esc(t);if(q){const re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');h=h.replace(re,m=>`<mark>${m}</mark>`);}return h;};
+  $('notesScope').textContent=(S.filter&&S.filter!=='all'?`Notes for ${S.filter==='none'?'practices with no team':fullName(S.filter)}`:'Notes from all practices')+', newest first.';
+  $('notesList').innerHTML=list.length?list.map(p=>`<article class="note"><div class="nh"><b>${esc(pTitle(p))}</b><button class="btn small" data-open="${p.id}">Open practice</button></div>
+    <div class="ttags">${teamsOf(p).map(t=>`<span class="ttag">${esc(t)}</span>`).join('')||'<span class="ttag none">No team</span>'}</div><p>${hl(p.coachNotes)}</p></article>`).join('')
+    :`<p class="hint">${q?'No notes match that search.':'No notes yet. Write them in the Coach\'s notes box on any practice.'}</p>`;}
+$('allNotes').addEventListener('click',()=>{$('notesSearch').value='';drawNotes();$('notesSheet').hidden=false;document.body.style.overflow='hidden';$('notesSheet').scrollTop=0;});
+$('notesDone').addEventListener('click',()=>{$('notesSheet').hidden=true;document.body.style.overflow='';});
+$('notesSearch').addEventListener('input',drawNotes);
+$('notesList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;S.cur=b.dataset.open;save();$('notesSheet').hidden=true;document.body.style.overflow='';renderAll();
+  const c=document.querySelector('section[aria-label="Coach\'s notes"]');if(c)c.scrollIntoView({behavior:'smooth',block:'center'});});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('notesSheet').hidden){$('notesSheet').hidden=true;document.body.style.overflow='';}});
+
+/* ---------- scoreboard ---------- */
+function SB(){S.score=Object.assign({a:0,b:0,set:1,setsA:0,setsB:0,nameA:'Blue',nameB:'Orange',to:25,serve:'a',hist:[]},S.score||{});return S.score;}
+function setOver(sc){const t=sc.set>=3&&sc.to===25?15:sc.to;return (sc.a>=t||sc.b>=t)&&Math.abs(sc.a-sc.b)>=2;}
+function openSB(){$('sb').hidden=false;document.body.style.overflow='hidden';drawSB();
+  try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(w=>wake=w).catch(()=>{});}catch(e){}}
+function closeSB(){$('sb').classList.remove('show');$('sb').hidden=true;if($('run').hidden)document.body.style.overflow='';}
+function sbTimer(){const r=S.run,p=runPlan();if(!r||!p||r.done)return '';const b=p.blocks[r.idx];return `${lab(b)} · ${fmt(remainingMs())} left`;}
+function drawSB(flip){const sc=SB(),t=sc.set>=3&&sc.to===25?15:sc.to,over=setOver(sc),lead=sc.a>sc.b?'a':'b';
+  $('sb').innerHTML=`<div class="sb-top"><button class="ghost" data-sb="close">✕ Close</button><span class="sp" id="sbTime">${esc(sbTimer())}</span><button class="ghost" data-sb="swap" aria-label="Swap sides">⇄ Swap</button><button class="ghost" data-sb="show" aria-label="Full size scoreboard">⤢ Full size</button></div>
+  <button class="sb-exit" data-sb="unshow">✕ Exit full size</button>
+  <div class="sb-board">
+    <div class="sb-team a"><input class="sb-name" data-sbname="nameA" value="${esc(sc.nameA)}" maxlength="14" aria-label="Left team name">
+      <button class="sb-card${flip==='a'?' flip':''}" data-sb="a+" aria-label="Point for ${esc(sc.nameA)}, now ${sc.a}"><b>${sc.a}</b><small>TAP +1</small></button>
+      <div class="sb-row"><button class="ghost" data-sb="a-" aria-label="Take a point from ${esc(sc.nameA)}">−1</button><span class="sb-sets">SETS ${sc.setsA}${sc.serve==='a'?'<span class="sb-serve" title="Serving"></span>':''}</span></div></div>
+    <div class="sb-mid"><span class="lbl keep">SET</span><span class="sb-set">${sc.set}</span>
+      <span class="lbl">PLAY TO</span><select data-sbto aria-label="Points to win a set">${[25,21,15].map(n=>`<option value="${n}"${sc.to===n?' selected':''}>${n}</option>`).join('')}</select>
+      ${t!==sc.to?`<span class="lbl">Set ${sc.set} to ${t}</span>`:''}</div>
+    <div class="sb-team b"><input class="sb-name" data-sbname="nameB" value="${esc(sc.nameB)}" maxlength="14" aria-label="Right team name">
+      <button class="sb-card${flip==='b'?' flip':''}" data-sb="b+" aria-label="Point for ${esc(sc.nameB)}, now ${sc.b}"><b>${sc.b}</b><small>TAP +1</small></button>
+      <div class="sb-row"><span class="sb-sets">${sc.serve==='b'?'<span class="sb-serve" title="Serving" style="margin:0 6px 0 0"></span>':''}SETS ${sc.setsB}</span><button class="ghost" data-sb="b-" aria-label="Take a point from ${esc(sc.nameB)}">−1</button></div></div>
+  </div>
+  <div class="sb-bottom"><button class="ghost" data-sb="undo">↶ Undo</button><button class="ghost" data-sb="next">Next set</button><button class="ghost" data-sb="reset">Reset all</button></div>
+  ${over?`<div class="sb-win"><div><span class="lbl" style="color:#aab3c5">Set ${sc.set} · ${sc.a}–${sc.b}</span><b>${esc(lead==='a'?sc.nameA:sc.nameB)} wins the set</b>
+    <button class="go" data-sb="next">Start set ${sc.set+1}</button><button class="ghost" data-sb="undo">↶ Undo last point</button></div></div>`:''}`;}
+$('sb').addEventListener('click',e=>{const b=e.target.closest('[data-sb]');if(!b)return;const a=b.dataset.sb,sc=SB();
+  const push=()=>{sc.hist.push({a:sc.a,b:sc.b,set:sc.set,setsA:sc.setsA,setsB:sc.setsB,serve:sc.serve});if(sc.hist.length>200)sc.hist.shift();};
+  if(a==='close'){closeSB();return;}
+  if(a==='show'){$('sb').classList.add('show');try{const el=$('sb'),rf=el.requestFullscreen||el.webkitRequestFullscreen;if(rf){const r=rf.call(el);if(r&&r.catch)r.catch(()=>{});}}catch(x){}return;}
+  if(a==='unshow'){$('sb').classList.remove('show');try{const fe=document.fullscreenElement||document.webkitFullscreenElement,ex=document.exitFullscreen||document.webkitExitFullscreen;if(fe&&ex){const r=ex.call(document);if(r&&r.catch)r.catch(()=>{});}}catch(x){}return;}
+  if(a==='a+'||a==='b+'){if(setOver(sc))return;push();const k=a[0];sc[k]++;sc.serve=k;save();drawSB(k);try{if(navigator.vibrate)navigator.vibrate(30);}catch(x){}return;}
+  if(a==='a-'||a==='b-'){const k=a[0];if(sc[k]>0){push();sc[k]--;save();drawSB();}return;}
+  if(a==='undo'){const h=sc.hist.pop();if(h){Object.assign(sc,h);save();drawSB();}return;}
+  if(a==='swap'){[sc.a,sc.b]=[sc.b,sc.a];[sc.setsA,sc.setsB]=[sc.setsB,sc.setsA];[sc.nameA,sc.nameB]=[sc.nameB,sc.nameA];sc.serve=sc.serve==='a'?'b':'a';sc.hist=[];save();drawSB();return;}
+  if(a==='next'){if(!b.dataset.armed&&!setOver(sc)&&(sc.a||sc.b)){b.dataset.armed='1';b.textContent='Tap to confirm';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Next set';}},3000);return;}
+    push();if(sc.a>sc.b)sc.setsA++;else if(sc.b>sc.a)sc.setsB++;sc.set++;sc.a=0;sc.b=0;save();drawSB();return;}
+  if(a==='reset'){if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap to reset';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Reset all';}},3000);return;}
+    Object.assign(sc,{a:0,b:0,set:1,setsA:0,setsB:0,serve:'a',hist:[]});save();drawSB();return;}});
+$('sb').addEventListener('change',e=>{if(e.target.matches('[data-sbto]')){SB().to=+e.target.value;save();drawSB();}});
+$('sb').addEventListener('input',e=>{const k=e.target.dataset.sbname;if(k){SB()[k]=e.target.value.trim()||(k==='nameA'?'Blue':'Orange');save();}});
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement))$('sb').classList.remove('show');}));
+setInterval(()=>{if(!$('sb').hidden){const el=$('sbTime');if(el)el.textContent=sbTimer();}},1000);
+document.addEventListener('keydown',e=>{if($('sb').hidden)return;if(e.key==='Escape')closeSB();});
+
+renderAdds();renderAll();
+if(S.run&&runPlan()){openRun();document.dispatchEvent(new Event('visibilitychange'));}
+})();
+</script>
+<!--SW_REGISTER-->
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){const had=!!navigator.serviceWorker.controller;addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!window.__rl){window.__rl=1;location.reload();}});}</script>
+</body>
+</html>

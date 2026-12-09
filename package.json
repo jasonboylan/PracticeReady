@@ -1,0 +1,17 @@
+{
+  "name": "practice-ready",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Practice Ready: volleyball practice planner for iPhone and iPad",
+  "scripts": {
+    "sync": "cap sync ios",
+    "open": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.5.3",
+    "@capacitor/ios": "8.5.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.3"
+  }
+}

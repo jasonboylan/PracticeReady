@@ -1,0 +1,10 @@
+{
+  "appId": "com.jasonboylan.practiceready",
+  "appName": "Practice Ready",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1f3a5f",
+    "scrollEnabled": true
+  }
+}
