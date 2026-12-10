@@ -3,10 +3,11 @@
 Copy these into App Store Connect. The character limit for each field is in brackets.
 
 **Name** [30]
-Practice Ready
+Practice Ready: Volleyball
+(The home screen still shows "Practice Ready". "Practice Ready" alone was already taken on the App Store.)
 
 **Subtitle** [30]
-Volleyball Practice Planner
+Plan & Run Every Practice
 
 **Category**
 Primary: Sports. Secondary: Education.
@@ -15,7 +16,7 @@ Primary: Sports. Secondary: Education.
 Plan a timed volleyball practice in minutes. Pick from 20+ drills or add your own, schedule the whole week, and run it with a countdown timer. Works offline.
 
 **Keywords** [100, comma separated. Words in the name and subtitle already count, so they aren't repeated here.]
-coach,drills,timer,schedule,pepper,serving,passing,scrimmage,club,youth,highschool,team,plan
+coach,drills,planner,timer,schedule,pepper,serving,passing,scrimmage,club,youth,highschool,team
 
 **Description** [4000]
 Practice Ready turns your volleyball practice into a timed plan you can run from your phone.

@@ -35,7 +35,7 @@ Enroll at https://developer.apple.com/programs/enroll/ with your Apple Account. 
 ### 3. Register the app
 
 1. **Bundle ID:** at https://developer.apple.com/account/resources/identifiers/list, click **+**, choose **App IDs → App**. Description: `Practice Ready`. Bundle ID: **Explicit**, `com.jasonboylan.practiceready`. Leave every capability unchecked. Click **Register**.
-2. **App record:** at https://appstoreconnect.apple.com, go to **Apps → + → New App**. Platform **iOS**, name **Practice Ready**, language English (U.S.), the bundle ID from step 1, and SKU `practice-ready`. This also reserves the name.
+2. **App record:** at https://appstoreconnect.apple.com, go to **Apps → + → New App**. Platform **iOS**, name **Practice Ready: Volleyball** (plain "Practice Ready" was taken), language English (U.S.), the bundle ID from step 1, and SKU `PracticeReady`. This also reserves the name.
 
 ### 4. Connect the cloud build
 
